@@ -289,6 +289,6 @@ func _build_drivable_vehicle() -> void:
     var vehicle := CharacterBody3D.new()
     vehicle.name = "PhilippineJeepney"
     vehicle.set_script(load("res://scripts/drivable_vehicle.gd"))
-    vehicle.position = Vector3(2.2, 0.0, 12.0)
+    vehicle.position = Vector3(2.2, 0.0, 8.0)
     vehicle.add_to_group("drivable_vehicle")
     add_child(vehicle)
