@@ -10,6 +10,7 @@ var current_speed: float = 0.0
 var driver: CharacterBody3D
 var follow_camera: Camera3D
 var _wheel_nodes: Array[Node3D] = []
+var _interact_armed: bool = false
 
 func _ready() -> void:
     _build_vehicle_model()
@@ -17,7 +18,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if driver == null:
         return
-    if Input.is_action_just_pressed("interact"):
+    if not Input.is_action_pressed("interact"):
+        _interact_armed = true
+    elif _interact_armed and Input.is_action_just_pressed("interact"):
         _stop_driving()
         return
 
@@ -41,6 +44,7 @@ func start_driving(player: CharacterBody3D) -> void:
     if driver != null:
         return
     driver = player
+    _interact_armed = false
     player.set_physics_process(false)
     player.visible = false
     player.velocity = Vector3.ZERO
