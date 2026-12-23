@@ -23,10 +23,11 @@ func _physics_process(delta: float) -> void:
     _traffic_wait = maxf(0.0, _traffic_wait - delta)
     var at_end := global_position.z <= route_start_z if travel_direction < 0 else global_position.z >= route_end_z
     if at_end:
-        travel_direction *= -1
-        rotation.y = 0.0 if travel_direction < 0 else PI
+        # Wrap to the far end while keeping the same lane direction.
+        # This prevents an AI vehicle from driving the wrong way into oncoming traffic.
+        global_position.z = route_end_z if travel_direction < 0 else route_start_z
         current_speed = 0.0
-        _traffic_wait = 0.8
+        _traffic_wait = 0.6
         return
 
     var blocked := _is_path_blocked()
