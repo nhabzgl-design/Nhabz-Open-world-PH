@@ -5,6 +5,7 @@ Android-first Godot 4.x 3D open-world prototype. The current milestone is a smal
 ## Current prototype
 
 - Third-person character movement and jump
+- Enter/exit and drive a procedural jeepney using keyboard or Android touch controls
 - Android touchscreen movement controls
 - Procedurally built Philippine-inspired coastal barangay
 - Asphalt roads, painted lane markers, sidewalks and street lights
@@ -22,7 +23,7 @@ Android-first Godot 4.x 3D open-world prototype. The current milestone is a smal
 
 ## Honest development status
 
-This is a **playable walking prototype**, not a finished GTA-scale game and not yet an APK. The current environment uses procedural placeholder geometry and materials; it does not yet contain photogrammetry, licensed real-world assets, a verified Philippine GIS road/building dataset, vehicle driving, missions, interiors, traffic AI, multiplayer, or a complete national map. The visual pass improves the scene's composition and detail, but should not be described as photorealistic.
+This is a **playable walking prototype**, not a finished GTA-scale game and not yet an APK. The current environment uses procedural placeholder geometry and materials; the jeepney is a basic prototype vehicle, not a realistic final vehicle asset. It does not yet contain photogrammetry, licensed real-world assets, a verified Philippine GIS road/building dataset, missions, interiors, traffic AI, multiplayer, or a complete national map. The visual pass improves the scene's composition and detail, but should not be described as photorealistic.
 
 ## Performance direction
 
@@ -31,7 +32,7 @@ The scene uses simple meshes and the Godot Compatibility renderer to keep the fi
 ## Planned milestones
 
 1. Replace procedural placeholder buildings and vegetation with optimized original/appropriately licensed assets.
-2. Add a drivable jeepney/car and traffic system.
+2. Replace the prototype jeepney with an optimized detailed vehicle asset and add traffic system.
 3. Build one accurately laid out Metro Manila/Rizal district using public geographic data.
 4. Add NPC interactions, jobs, interiors and missions.
 5. Add region streaming and expand to more Philippine locations.
