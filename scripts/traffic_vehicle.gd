@@ -1,0 +1,48 @@
+extends "res://scripts/drivable_vehicle.gd"
+
+@export var route_start_z: float = -66.0
+@export var route_end_z: float = 66.0
+@export var travel_direction: int = -1
+@export var cruise_speed: float = 8.0
+@export var safe_follow_distance: float = 7.0
+@export var obstacle_brake_rate: float = 22.0
+
+var _traffic_wait: float = 0.0
+
+func _ready() -> void:
+    super._ready()
+    travel_direction = -1 if travel_direction < 0 else 1
+    rotation.y = 0.0 if travel_direction < 0 else PI
+    current_speed = 0.0
+
+func _physics_process(delta: float) -> void:
+    if driver != null:
+        super._physics_process(delta)
+        return
+
+    _traffic_wait = maxf(0.0, _traffic_wait - delta)
+    var at_end := global_position.z <= route_start_z if travel_direction < 0 else global_position.z >= route_end_z
+    if at_end:
+        travel_direction *= -1
+        rotation.y = 0.0 if travel_direction < 0 else PI
+        current_speed = 0.0
+        _traffic_wait = 0.8
+        return
+
+    var blocked := _is_path_blocked()
+    var target_speed := 0.0 if blocked or _traffic_wait > 0.0 else cruise_speed
+    current_speed = move_toward(current_speed, target_speed, (obstacle_brake_rate if blocked else acceleration_rate) * delta)
+    velocity = -global_basis.z * current_speed
+    move_and_slide()
+
+    for wheel in _wheel_nodes:
+        wheel.rotate_x(current_speed * delta * 0.45)
+
+func _is_path_blocked() -> bool:
+    var from := global_position + Vector3.UP * 0.8
+    var to := from + (-global_basis.z * safe_follow_distance)
+    var query := PhysicsRayQueryParameters3D.create(from, to)
+    query.exclude = [get_rid()]
+    query.collision_mask = 1
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    return not hit.is_empty()
