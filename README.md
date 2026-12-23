@@ -7,7 +7,7 @@ Android-first Godot 4.x 3D open-world prototype. The current milestone is a smal
 - Third-person character movement and jump
 - Enter/exit and drive thirteen procedural Philippine road vehicles: jeepney, tricycle, motorcycle, sedan, pickup, provincial bus, multicab, UV Express van, taxi, police patrol car, ambulance, fire truck and delivery truck
 - Vehicle-specific body shapes, colors, proportions and wheel layouts, including emergency light bars and cargo bodywork
-- Five autonomous traffic vehicles moving in opposite directions on the main road, with lane placement, route-end turnarounds and forward obstacle braking
+- Five autonomous traffic vehicles moving in opposite directions on the main road, with lane placement, looping route endpoints and forward obstacle braking
 - Shared keyboard and Android touch driving controls for every vehicle
 - Android touchscreen movement controls
 - Procedurally built Philippine-inspired coastal barangay
