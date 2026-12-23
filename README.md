@@ -5,7 +5,9 @@ Android-first Godot 4.x 3D open-world prototype. The current milestone is a smal
 ## Current prototype
 
 - Third-person character movement and jump
-- Enter/exit and drive a procedural jeepney using keyboard or Android touch controls
+- Enter/exit and drive eight procedural Philippine road vehicles: jeepney, tricycle, motorcycle, sedan, pickup, provincial bus, multicab and UV Express van
+- Vehicle-specific body shapes, colors, proportions and wheel layouts
+- Shared keyboard and Android touch driving controls for every vehicle
 - Android touchscreen movement controls
 - Procedurally built Philippine-inspired coastal barangay
 - Asphalt roads, painted lane markers, sidewalks and street lights
@@ -32,7 +34,7 @@ The scene uses simple meshes and the Godot Compatibility renderer to keep the fi
 ## Planned milestones
 
 1. Replace procedural placeholder buildings and vegetation with optimized original/appropriately licensed assets.
-2. Replace the prototype jeepney with an optimized detailed vehicle asset and add traffic system.
+2. Replace the eight procedural vehicle models with optimized detailed assets, then add moving traffic AI and road rules.
 3. Build one accurately laid out Metro Manila/Rizal district using public geographic data.
 4. Add NPC interactions, jobs, interiors and missions.
 5. Add region streaming and expand to more Philippine locations.
