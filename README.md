@@ -1,43 +1,42 @@
-# PHILIPPINES LIFE: OPEN WORLD — Starter 0.1
+# PHILIPPINES LIFE: OPEN WORLD
 
-Ito ay **Godot 4.x** starter project para sa Android-first 3D open-world life simulator.
+Android-first Godot 4.x 3D open-world prototype. The current milestone is a small, explorable coastal barangay district designed as a visual and gameplay foundation.
 
-## Kasalukuyang laman
-- 3D starter town prototype
-- Third-person player capsule at follow camera
-- Basic movement at jump
-- Touchscreen movement buttons
-- Simple Philippine-inspired roadside, beach, buildings, trees at placeholder NPCs
-- Mobile-friendly Godot Compatibility renderer
+## Current prototype
 
-## Kailangan
-- Godot Engine 4.3 o mas bago (4.x)
-- Android export templates at Android SDK/JDK para gumawa ng APK
+- Third-person character movement and jump
+- Android touchscreen movement controls
+- Procedurally built Philippine-inspired coastal barangay
+- Asphalt roads, painted lane markers, sidewalks and street lights
+- Sari-sari store, municipal hall, carinderia, public market and houses
+- Tropical palms, roadside trees, beach, sea and distant green hills
+- Afternoon sky, directional sunlight and distance fog
+- Godot Compatibility renderer for broader mobile GPU support
 
-## Paano buksan
-1. I-clone o i-download ang repository.
-2. Buksan ang Godot.
-3. Piliin ang Import, pagkatapos piliin ang `project.godot`.
-4. Patakbuhin ang `scenes/Main.tscn`.
+## Open and run
 
-## Mahalagang status
-Hindi pa ito final game at hindi pa APK. Ito ang unang playable foundation. Placeholder geometry pa ang mga gusali/NPC at wala pang:
-- account registration/login backend
-- avatar creator at cloud save
-- GPS permission/location integration
-- tunay na Philippine road/building dataset
-- vehicles, jobs, economy, interiors
-- online multiplayer synchronization
-- optimized terrain streaming at final art
+1. Install Godot 4.3 or later (Godot 4.x).
+2. Import this repository's `project.godot`.
+3. Run `scenes/Main.tscn`.
+4. On desktop, use WASD or arrow keys and Space to jump. On Android, use the on-screen buttons.
 
-## Susunod na development milestones
-1. Avatar creator + account/authentication
-2. Philippine map data pipeline at region streaming
-3. Vehicle system (jeepney, tricycle, taxi, motorcycle)
-4. NPC schedules/interactions and life simulation
-5. Secure approximate-location spawn system
-6. Multiplayer presence and persistence
-7. Android export, device profiling and optimization
+## Honest development status
 
-## Safety and privacy
-Huwag i-broadcast ang exact home GPS coordinates. Gumamit ng approximate public location, private home assignment, explicit permission, at user-controlled visibility.
+This is a **playable walking prototype**, not a finished GTA-scale game and not yet an APK. The current environment uses procedural placeholder geometry and materials; it does not yet contain photogrammetry, licensed real-world assets, a verified Philippine GIS road/building dataset, vehicle driving, missions, interiors, traffic AI, multiplayer, or a complete national map. The visual pass improves the scene's composition and detail, but should not be described as photorealistic.
+
+## Performance direction
+
+The scene uses simple meshes and the Godot Compatibility renderer to keep the first district light. Test on the target Android device before increasing shadow distance, object density, texture resolution, or draw distance.
+
+## Planned milestones
+
+1. Replace procedural placeholder buildings and vegetation with optimized original/appropriately licensed assets.
+2. Add a drivable jeepney/car and traffic system.
+3. Build one accurately laid out Metro Manila/Rizal district using public geographic data.
+4. Add NPC interactions, jobs, interiors and missions.
+5. Add region streaming and expand to more Philippine locations.
+6. Profile and export an Android APK.
+
+## Privacy
+
+Do not expose exact home GPS coordinates in public game data. Any location-based features must use explicit permission and user-controlled visibility.
