@@ -286,9 +286,21 @@ func _build_signage() -> void:
 
 
 func _build_drivable_vehicle() -> void:
+    # First road-vehicle collection: all can be entered and driven.
+    _spawn_vehicle("PhilippineJeepney", "jeepney", Vector3(2.2, 0.0, 8.0))
+    _spawn_vehicle("PhilippineTricycle", "tricycle", Vector3(-2.3, 0.0, -12.0))
+    _spawn_vehicle("Motorcycle", "motorcycle", Vector3(2.3, 0.0, -34.0))
+    _spawn_vehicle("Sedan", "sedan", Vector3(-2.3, 0.0, -55.0))
+    _spawn_vehicle("Pickup", "pickup", Vector3(2.3, 0.0, 30.0))
+    _spawn_vehicle("ProvincialBus", "bus", Vector3(-2.3, 0.0, 52.0))
+    _spawn_vehicle("Multicab", "multicab", Vector3(2.3, 0.0, 65.0))
+    _spawn_vehicle("UVExpressVan", "uv_express", Vector3(-2.3, 0.0,  -2.0))
+
+func _spawn_vehicle(vehicle_name: String, kind: String, spawn_position: Vector3) -> void:
     var vehicle := CharacterBody3D.new()
-    vehicle.name = "PhilippineJeepney"
+    vehicle.name = vehicle_name
     vehicle.set_script(load("res://scripts/drivable_vehicle.gd"))
-    vehicle.position = Vector3(2.2, 0.0, 8.0)
+    vehicle.set("vehicle_kind", kind)
+    vehicle.position = spawn_position
     vehicle.add_to_group("drivable_vehicle")
     add_child(vehicle)
