@@ -37,6 +37,7 @@ func _add_controls() -> void:
     _make_button("◀", Vector2(54, -99), "move_left", false)
     _make_button("▶", Vector2(158, -99), "move_right", false)
     _make_button("JUMP", Vector2(-112, -76), "jump", true)
+    _make_button("DRIVE / EXIT", Vector2(-120, -158), "interact", true)
 
 func _make_button(caption: String, offset: Vector2, action: String, right_side: bool) -> void:
     var button := Button.new()
