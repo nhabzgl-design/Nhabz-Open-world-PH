@@ -1,146 +1,284 @@
 extends Node3D
 
+# Procedural art pass for the first explorable Philippine district.
+# Geometry is intentionally lightweight so it can run on mobile GPUs.
+
+var _materials: Dictionary = {}
+
 func _ready() -> void:
     _build_environment()
-    _build_ground()
-    _build_island_landmarks()
+    _build_land()
+    _build_roads()
+    _build_district()
+    _build_coastline()
+    _build_vegetation()
+    _build_street_furniture()
     _build_npcs()
-    _build_welcome_label()
+    _build_signage()
+
+func _mat(key: String, color: Color, roughness: float = 0.88) -> StandardMaterial3D:
+    if _materials.has(key):
+        return _materials[key]
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = roughness
+    _materials[key] = material
+    return material
 
 func _build_environment() -> void:
-    var env := WorldEnvironment.new()
+    var world := WorldEnvironment.new()
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
     var sky := Sky.new()
-    var sky_mat := ProceduralSkyMaterial.new()
-    sky.sky_material = sky_mat
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.16, 0.34, 0.58)
+    sky_material.sky_horizon_color = Color(0.68, 0.78, 0.84)
+    sky_material.ground_bottom_color = Color(0.18, 0.24, 0.2)
+    sky_material.ground_horizon_color = Color(0.58, 0.65, 0.62)
+    sky.sky_material = sky_material
     environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.72, 0.79, 0.86)
-    environment.ambient_light_energy = 0.8
-    env.environment = environment
-    add_child(env)
+    environment.ambient_light_color = Color(0.68, 0.75, 0.82)
+    environment.ambient_light_energy = 0.72
+    environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    environment.fog_enabled = true
+    environment.fog_light_color = Color(0.62, 0.72, 0.76)
+    environment.fog_density = 0.0018
+    world.environment = environment
+    add_child(world)
 
     var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-48, -32, 0)
+    sun.name = "AfternoonSun"
+    sun.rotation_degrees = Vector3(-42, -28, 0)
+    sun.light_color = Color(1.0, 0.91, 0.78)
     sun.light_energy = 1.15
     sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 65.0
     add_child(sun)
 
-func _build_ground() -> void:
+func _build_land() -> void:
     var ground := StaticBody3D.new()
-    ground.name = "Ground"
+    ground.name = "IslandGround"
     add_child(ground)
-
-    var mesh := MeshInstance3D.new()
-    var plane := PlaneMesh.new()
-    plane.size = Vector2(180, 180)
-    mesh.mesh = plane
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.28, 0.48, 0.25)
-    mat.roughness = 1.0
-    mesh.material_override = mat
-    ground.add_child(mesh)
-
+    var land_mesh := MeshInstance3D.new()
+    var land := PlaneMesh.new()
+    land.size = Vector2(220, 220)
+    land_mesh.mesh = land
+    land_mesh.material_override = _mat("grass", Color(0.24, 0.37, 0.20))
+    ground.add_child(land_mesh)
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
-    shape.size = Vector3(180, 0.5, 180)
+    shape.size = Vector3(220, 0.5, 220)
     collision.shape = shape
     collision.position.y = -0.25
     ground.add_child(collision)
 
-    # Simple beach strip beside the starter town.
-    var beach := MeshInstance3D.new()
-    var beach_mesh := PlaneMesh.new()
-    beach_mesh.size = Vector2(180, 14)
-    beach.mesh = beach_mesh
-    beach.position = Vector3(0, 0.015, -73)
-    var sand := StandardMaterial3D.new()
-    sand.albedo_color = Color(0.78, 0.68, 0.48)
-    beach.material_override = sand
-    add_child(beach)
+    # Low green ridges frame the town without expensive terrain shaders.
+    _make_hill(Vector3(-76, -1.5, -54), Vector3(28, 10, 34))
+    _make_hill(Vector3(78, -1.8, -46), Vector3(34, 13, 40))
+    _make_hill(Vector3(-78, -2.0, 56), Vector3(38, 15, 30))
+    _make_hill(Vector3(76, -2.0, 66), Vector3(34, 12, 32))
 
-func _build_island_landmarks() -> void:
-    _make_road(Vector3(0, 0.04, 0), Vector3(12, 0.08, 120), Color(0.17, 0.18, 0.19))
-    _make_road(Vector3(0, 0.045, -24), Vector3(90, 0.08, 8), Color(0.17, 0.18, 0.19))
-    _make_building(Vector3(-12, 0, -12), Vector3(9, 6, 8), Color(0.82, 0.72, 0.53), "Sari-Sari Store")
-    _make_building(Vector3(15, 0, -16), Vector3(10, 8, 10), Color(0.72, 0.75, 0.78), "Town Hall")
-    _make_building(Vector3(-18, 0, 16), Vector3(8, 5, 9), Color(0.75, 0.48, 0.32), "Player Home")
-    _make_tree(Vector3(-28, 0, -8))
-    _make_tree(Vector3(28, 0, 9))
-    _make_tree(Vector3(24, 0, -34))
-    _make_tree(Vector3(-30, 0, 34))
+func _make_hill(pos: Vector3, scale: Vector3) -> void:
+    var hill := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 1.0
+    sphere.height = 2.0
+    hill.mesh = sphere
+    hill.position = pos
+    hill.scale = scale
+    hill.material_override = _mat("hill", Color(0.18, 0.31, 0.18))
+    add_child(hill)
 
-func _make_road(pos: Vector3, size: Vector3, color: Color) -> void:
-    var road := MeshInstance3D.new()
+func _make_box(parent: Node3D, name: String, pos: Vector3, size: Vector3, material: Material, collision: bool = false) -> MeshInstance3D:
+    var mesh_instance := MeshInstance3D.new()
+    mesh_instance.name = name
     var box := BoxMesh.new()
     box.size = size
-    road.mesh = box
-    road.position = pos
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = color
-    road.material_override = mat
-    add_child(road)
+    mesh_instance.mesh = box
+    mesh_instance.position = pos
+    mesh_instance.material_override = material
+    parent.add_child(mesh_instance)
+    if collision:
+        var body := StaticBody3D.new()
+        body.name = name + "Collision"
+        body.position = pos
+        parent.add_child(body)
+        var hitbox := CollisionShape3D.new()
+        var hitbox_shape := BoxShape3D.new()
+        hitbox_shape.size = size
+        hitbox.shape = hitbox_shape
+        body.add_child(hitbox)
+    return mesh_instance
 
-func _make_building(pos: Vector3, size: Vector3, color: Color, label: String) -> void:
-    var body := StaticBody3D.new()
-    body.position = pos + Vector3(0, size.y / 2.0, 0)
-    add_child(body)
-    var mesh := MeshInstance3D.new()
-    var box := BoxMesh.new()
-    box.size = size
-    mesh.mesh = box
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = color
-    mesh.material_override = mat
-    body.add_child(mesh)
-    var collision := CollisionShape3D.new()
-    var shape := BoxShape3D.new()
-    shape.size = size
-    collision.shape = shape
-    body.add_child(collision)
+func _build_roads() -> void:
+    var asphalt := _mat("asphalt", Color(0.105, 0.12, 0.13))
+    var concrete := _mat("concrete", Color(0.48, 0.49, 0.45))
+    var paint := _mat("road_paint", Color(0.92, 0.84, 0.55), 0.65)
+    _make_box(self, "MainRoad", Vector3(0, 0.035, 0), Vector3(12, 0.12, 148), asphalt)
+    _make_box(self, "CrossRoad", Vector3(0, 0.04, -24), Vector3(112, 0.12, 9), asphalt)
+    _make_box(self, "MarketRoad", Vector3(-34, 0.04, 18), Vector3(9, 0.12, 78), asphalt)
+    _make_box(self, "CoastalRoad", Vector3(0, 0.04, -58), Vector3(112, 0.12, 8), asphalt)
+    _make_box(self, "WestSidewalk", Vector3(-7.2, 0.12, 0), Vector3(1.9, 0.24, 145), concrete)
+    _make_box(self, "EastSidewalk", Vector3(7.2, 0.12, 0), Vector3(1.9, 0.24, 145), concrete)
+    _make_box(self, "CrossWalkWest", Vector3(-7.3, 0.16, -24), Vector3(2.0, 0.08, 9), concrete)
+    _make_box(self, "CrossWalkEast", Vector3(7.3, 0.16, -24), Vector3(2.0, 0.08, 9), concrete)
+
+    for z in range(-68, 69, 8):
+        _make_box(self, "CenterLine", Vector3(0, 0.105, float(z)), Vector3(0.16, 0.025, 3.2), paint)
+    for x in range(-50, 51, 8):
+        _make_box(self, "CoastalCenterLine", Vector3(float(x), 0.105, -58), Vector3(3.2, 0.025, 0.16), paint)
+
+func _build_district() -> void:
+    _make_building(Vector3(-18, 0, -13), Vector3(12, 7, 11), Color(0.78, 0.66, 0.49), "Sari-Sari Store", true)
+    _make_building(Vector3(20, 0, -14), Vector3(13, 10, 12), Color(0.68, 0.73, 0.76), "Municipal Hall", false)
+    _make_building(Vector3(-20, 0, 27), Vector3(11, 6, 10), Color(0.72, 0.43, 0.29), "Player Home", true)
+    _make_building(Vector3(20, 0, 28), Vector3(12, 6, 10), Color(0.83, 0.75, 0.58), "Carinderia", true)
+    _make_building(Vector3(-51, 0, -5), Vector3(13, 8, 12), Color(0.67, 0.72, 0.69), "Barangay Hall", false)
+    _make_building(Vector3(48, 0, 15), Vector3(14, 9, 12), Color(0.73, 0.68, 0.59), "Public Market", false)
+    _make_building(Vector3(-50, 0, 48), Vector3(10, 5, 9), Color(0.74, 0.51, 0.37), "House", true)
+    _make_building(Vector3(48, 0, 48), Vector3(10, 5, 9), Color(0.78, 0.72, 0.58), "House", true)
+
+func _make_building(pos: Vector3, size: Vector3, color: Color, label_text: String, shop: bool) -> void:
+    var building := StaticBody3D.new()
+    building.name = label_text.replace(" ", "") + "Building"
+    building.position = pos + Vector3(0, size.y / 2.0, 0)
+    add_child(building)
+    var wall_mat := _mat("wall_" + str(color), color)
+    _make_box(building, "Walls", Vector3.ZERO, size, wall_mat, true)
+    var roof_color := color.darkened(0.28)
+    _make_box(building, "Roof", Vector3(0, size.y / 2.0 + 0.18, 0), Vector3(size.x + 0.35, 0.35, size.z + 0.35), _mat("roof_" + str(color), roof_color))
+    var window_mat := _mat("window", Color(0.12, 0.25, 0.31), 0.28)
+    var window_width := minf(1.45, size.x / 5.0)
+    for side in [-1.0, 1.0]:
+        for x_index in range(2):
+            var x := (float(x_index) - 0.5) * size.x * 0.48
+            _make_box(building, "Window", Vector3(x, 0.45, side * (size.z / 2.0 + 0.012)), Vector3(window_width, 1.15, 0.05), window_mat)
+    if shop:
+        _make_box(building, "StoreAwning", Vector3(0, 0.55, size.z / 2.0 + 0.55), Vector3(size.x * 0.88, 0.22, 1.1), _mat("awning", Color(0.68, 0.18, 0.12)))
+        _make_box(building, "FrontDoor", Vector3(0, -size.y * 0.25, size.z / 2.0 + 0.03), Vector3(1.1, 2.2, 0.08), _mat("door", Color(0.24, 0.16, 0.10)))
+
+func _build_coastline() -> void:
+    var sand := MeshInstance3D.new()
+    var beach := PlaneMesh.new()
+    beach.size = Vector2(220, 20)
+    sand.mesh = beach
+    sand.position = Vector3(0, 0.015, -79)
+    sand.material_override = _mat("sand", Color(0.72, 0.62, 0.43))
+    add_child(sand)
+
+    var sea := MeshInstance3D.new()
+    var ocean := PlaneMesh.new()
+    ocean.size = Vector2(260, 70)
+    sea.mesh = ocean
+    sea.position = Vector3(0, -0.12, -124)
+    var water := StandardMaterial3D.new()
+    water.albedo_color = Color(0.035, 0.28, 0.38, 0.88)
+    water.roughness = 0.22
+    water.metallic = 0.12
+    water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    sea.material_override = water
+    add_child(sea)
+
+    for x in range(-100, 101, 8):
+        _make_box(self, "BeachMarker", Vector3(float(x), 0.08, -69), Vector3(0.22, 0.16, 0.7), _mat("marker", Color(0.86, 0.78, 0.61)))
+
+func _build_vegetation() -> void:
+    for x in range(-88, 89, 12):
+        _make_palm(Vector3(float(x), 0, -91 + float((x / 12) % 3) * 2.0))
+    for i in range(24):
+        var x := float((i * 29) % 150 - 75)
+        var z := float((i * 43) % 130 - 65)
+        if absf(x) > 10.0 and absf(z) > 8.0:
+            _make_tree(Vector3(x, 0, z))
+
+func _make_palm(pos: Vector3) -> void:
+    var trunk := MeshInstance3D.new()
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = 0.12
+    cylinder.bottom_radius = 0.24
+    cylinder.height = 5.2
+    trunk.mesh = cylinder
+    trunk.position = pos + Vector3(0, 2.6, 0)
+    trunk.rotation_degrees.z = -7.0
+    trunk.material_override = _mat("palm_trunk", Color(0.39, 0.25, 0.13))
+    add_child(trunk)
+    for i in range(7):
+        var frond := MeshInstance3D.new()
+        var leaf := BoxMesh.new()
+        leaf.size = Vector3(0.22, 0.12, 3.0)
+        frond.mesh = leaf
+        frond.position = pos + Vector3(0, 5.05, 0)
+        frond.rotation = Vector3(-0.18, float(i) * TAU / 7.0, 0.48)
+        frond.material_override = _mat("palm_leaf", Color(0.12, 0.32, 0.13))
+        add_child(frond)
 
 func _make_tree(pos: Vector3) -> void:
     var trunk := MeshInstance3D.new()
     var cylinder := CylinderMesh.new()
-    cylinder.top_radius = 0.22
-    cylinder.bottom_radius = 0.32
-    cylinder.height = 2.4
+    cylinder.top_radius = 0.16
+    cylinder.bottom_radius = 0.25
+    cylinder.height = 2.5
     trunk.mesh = cylinder
-    trunk.position = pos + Vector3(0, 1.2, 0)
-    var trunk_mat := StandardMaterial3D.new()
-    trunk_mat.albedo_color = Color(0.32, 0.19, 0.1)
-    trunk.material_override = trunk_mat
+    trunk.position = pos + Vector3(0, 1.25, 0)
+    trunk.material_override = _mat("tree_trunk", Color(0.31, 0.19, 0.11))
     add_child(trunk)
-
-    var leaves := MeshInstance3D.new()
+    var crown := MeshInstance3D.new()
     var sphere := SphereMesh.new()
-    sphere.radius = 1.5
-    sphere.height = 2.4
-    leaves.mesh = sphere
-    leaves.position = pos + Vector3(0, 3.0, 0)
-    var leaf_mat := StandardMaterial3D.new()
-    leaf_mat.albedo_color = Color(0.12, 0.38, 0.16)
-    leaves.material_override = leaf_mat
-    add_child(leaves)
+    sphere.radius = 1.45
+    sphere.height = 2.5
+    crown.mesh = sphere
+    crown.position = pos + Vector3(0, 3.0, 0)
+    crown.material_override = _mat("tree_crown", Color(0.11, 0.30, 0.13))
+    add_child(crown)
+
+func _build_street_furniture() -> void:
+    var pole_mat := _mat("street_pole", Color(0.18, 0.20, 0.21))
+    var lamp_mat := _mat("street_lamp", Color(0.88, 0.78, 0.53))
+    for z in range(-52, 61, 28):
+        for side in [-1.0, 1.0]:
+            var p := Vector3(side * 10.0, 3.0, float(z))
+            _make_box(self, "StreetLightPole", p, Vector3(0.18, 6.0, 0.18), pole_mat)
+            _make_box(self, "StreetLightArm", p + Vector3(-side * 0.65, 2.65, 0), Vector3(1.5, 0.16, 0.16), pole_mat)
+            _make_box(self, "StreetLight", p + Vector3(-side * 1.25, 2.52, 0), Vector3(0.55, 0.16, 0.42), lamp_mat)
+    for z in range(-38, 53, 18):
+        _make_box(self, "RoadsideFence", Vector3(-27, 0.7, float(z)), Vector3(0.16, 1.4, 10), _mat("fence", Color(0.42, 0.36, 0.26)))
 
 func _build_npcs() -> void:
-    for i in range(5):
-        var npc := MeshInstance3D.new()
-        var capsule := CapsuleMesh.new()
-        capsule.radius = 0.35
-        capsule.height = 1.7
-        npc.mesh = capsule
-        npc.position = Vector3(-8 + i * 4, 0.85, -5 - (i % 2) * 3)
-        var mat := StandardMaterial3D.new()
-        mat.albedo_color = [Color(0.75,0.35,0.22), Color(0.2,0.35,0.75), Color(0.8,0.7,0.25)][i % 3]
-        npc.material_override = mat
+    var colors := [Color(0.72, 0.25, 0.16), Color(0.18, 0.32, 0.62), Color(0.78, 0.64, 0.24), Color(0.22, 0.43, 0.29)]
+    for i in range(6):
+        var npc := Node3D.new()
+        npc.name = "TownResident" + str(i + 1)
+        npc.position = Vector3(-8.0 + float(i) * 3.2, 0, -8.0 - float(i % 2) * 3.0)
         add_child(npc)
+        var body := MeshInstance3D.new()
+        var capsule := CapsuleMesh.new()
+        capsule.radius = 0.28
+        capsule.height = 1.45
+        body.mesh = capsule
+        body.position.y = 0.78
+        body.material_override = _mat("npc_" + str(i), colors[i % colors.size()])
+        npc.add_child(body)
+        var head := MeshInstance3D.new()
+        var sphere := SphereMesh.new()
+        sphere.radius = 0.25
+        sphere.height = 0.5
+        head.mesh = sphere
+        head.position.y = 1.62
+        head.material_override = _mat("npc_skin", Color(0.68, 0.46, 0.32))
+        npc.add_child(head)
 
-func _build_welcome_label() -> void:
-    var label := Label3D.new()
-    label.text = "MALIGAYANG PAGDATING SA PILIPINAS!"
-    label.position = Vector3(0, 4, -28)
-    label.font_size = 48
-    label.modulate = Color(1, 0.95, 0.72)
-    add_child(label)
+func _build_signage() -> void:
+    var sign := Label3D.new()
+    sign.text = "BARANGAY BAYBAYIN  •  PILIPINAS"
+    sign.position = Vector3(0, 5.2, -35)
+    sign.font_size = 44
+    sign.modulate = Color(1.0, 0.9, 0.68)
+    sign.outline_size = 8
+    add_child(sign)
+    var store_sign := Label3D.new()
+    store_sign.text = "SARI-SARI STORE"
+    store_sign.position = Vector3(-18, 4.1, -7.2)
+    store_sign.font_size = 28
+    store_sign.modulate = Color(1.0, 0.92, 0.72)
+    add_child(store_sign)
