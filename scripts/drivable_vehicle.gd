@@ -1,10 +1,11 @@
 extends CharacterBody3D
 
-@export var acceleration_rate: float = 10.0
-@export var brake_rate: float = 18.0
-@export var max_forward_speed: float = 17.0
-@export var max_reverse_speed: float = 5.0
-@export var steering_rate: float = 1.35
+@export_enum("jeepney", "tricycle", "motorcycle", "sedan", "pickup", "bus", "multicab", "uv_express") var vehicle_kind: String = "jeepney"
+@export var acceleration_rate: float = 9.0
+@export var brake_rate: float = 16.0
+@export var max_forward_speed: float = 15.0
+@export var max_reverse_speed: float = 4.5
+@export var steering_rate: float = 1.25
 
 var current_speed: float = 0.0
 var driver: CharacterBody3D
@@ -12,7 +13,20 @@ var follow_camera: Camera3D
 var _wheel_nodes: Array[Node3D] = []
 var _interact_armed: bool = false
 
+const VEHICLE_DATA := {
+    "jeepney": {"size": Vector3(2.05, 1.8, 4.5), "color": Color(0.83, 0.57, 0.12), "speed": 15.0},
+    "tricycle": {"size": Vector3(1.65, 1.55, 2.8), "color": Color(0.78, 0.20, 0.12), "speed": 10.0},
+    "motorcycle": {"size": Vector3(0.85, 1.35, 2.15), "color": Color(0.10, 0.22, 0.68), "speed": 19.0},
+    "sedan": {"size": Vector3(1.9, 1.35, 4.2), "color": Color(0.12, 0.30, 0.62), "speed": 19.0},
+    "pickup": {"size": Vector3(2.0, 1.65, 4.8), "color": Color(0.18, 0.42, 0.27), "speed": 17.0},
+    "bus": {"size": Vector3(2.45, 2.8, 8.0), "color": Color(0.82, 0.76, 0.57), "speed": 13.0},
+    "multicab": {"size": Vector3(1.75, 1.8, 3.5), "color": Color(0.78, 0.72, 0.54), "speed": 14.0},
+    "uv_express": {"size": Vector3(2.0, 2.15, 5.0), "color": Color(0.88, 0.88, 0.82), "speed": 16.0}
+}
+
 func _ready() -> void:
+    var data: Dictionary = VEHICLE_DATA.get(vehicle_kind, VEHICLE_DATA["jeepney"])
+    max_forward_speed = float(data["speed"])
     _build_vehicle_model()
 
 func _physics_process(delta: float) -> void:
@@ -36,7 +50,6 @@ func _physics_process(delta: float) -> void:
         rotate_y(-steering * steering_rate * delta * signf(current_speed))
     velocity = -global_basis.z * current_speed
     move_and_slide()
-
     for wheel in _wheel_nodes:
         wheel.rotate_x(current_speed * delta * 0.45)
 
@@ -75,41 +88,78 @@ func _stop_driving() -> void:
     follow_camera = null
 
 func _build_vehicle_model() -> void:
+    var data: Dictionary = VEHICLE_DATA.get(vehicle_kind, VEHICLE_DATA["jeepney"])
+    var dims: Vector3 = data["size"]
+    var body_mat := _material(data["color"], 0.58)
+    var dark_mat := _material(Color(0.10, 0.12, 0.13), 0.78)
+    var glass_mat := _material(Color(0.10, 0.24, 0.29), 0.22)
+    var trim_mat := _material(Color(0.78, 0.80, 0.76), 0.42)
+    var wheel_radius := 0.36 if vehicle_kind == "motorcycle" else (0.52 if vehicle_kind == "bus" else 0.40)
+    var wheel_x := dims.x * 0.53
+    var front_z := -dims.z * 0.34
+    var rear_z := dims.z * 0.34
+
     var collision := CollisionShape3D.new()
     var hitbox := BoxShape3D.new()
-    hitbox.size = Vector3(2.15, 1.55, 4.6)
+    hitbox.size = dims
     collision.shape = hitbox
-    collision.position.y = 1.05
+    collision.position.y = dims.y * 0.55
     add_child(collision)
 
-    var body_mat := _material(Color(0.83, 0.57, 0.12), 0.62)
-    var dark_mat := _material(Color(0.12, 0.15, 0.16), 0.7)
-    var glass_mat := _material(Color(0.12, 0.25, 0.29), 0.25)
-    var trim_mat := _material(Color(0.82, 0.82, 0.72), 0.45)
-    _box("LowerBody", Vector3(0, 0.83, 0), Vector3(2.05, 0.9, 4.35), body_mat)
-    _box("PassengerCabin", Vector3(0, 1.68, 0.35), Vector3(1.92, 1.1, 2.55), body_mat)
-    _box("FrontWindshield", Vector3(0, 1.72, -1.0), Vector3(1.72, 0.78, 0.045), glass_mat)
-    _box("FrontBumper", Vector3(0, 0.42, -2.22), Vector3(2.12, 0.22, 0.16), trim_mat)
-    _box("RearBumper", Vector3(0, 0.42, 2.22), Vector3(2.12, 0.22, 0.16), trim_mat)
-    _box("RoofRack", Vector3(0, 2.28, 0.3), Vector3(1.95, 0.12, 2.75), dark_mat)
-    _box("FrontGrille", Vector3(0, 0.93, -2.205), Vector3(0.72, 0.24, 0.04), dark_mat)
-    for side in [-1.0, 1.0]:
-        _box("SideWindow", Vector3(side * 0.975, 1.76, 0.35), Vector3(0.035, 0.72, 1.95), glass_mat)
-        _box("SideStep", Vector3(side * 1.12, 0.48, 0.2), Vector3(0.18, 0.14, 2.3), dark_mat)
-        for z in [-1.48, 1.48]:
-            var wheel := MeshInstance3D.new()
-            var cylinder := CylinderMesh.new()
-            cylinder.top_radius = 0.43
-            cylinder.bottom_radius = 0.43
-            cylinder.height = 0.25
-            wheel.mesh = cylinder
-            wheel.position = Vector3(side * 1.08, 0.48, z)
-            wheel.rotation.z = PI / 2.0
-            wheel.material_override = dark_mat
-            add_child(wheel)
-            _wheel_nodes.append(wheel)
-    for side in [-1.0, 1.0]:
-        _box("Headlight", Vector3(side * 0.72, 0.95, -2.23), Vector3(0.34, 0.22, 0.06), trim_mat)
+    if vehicle_kind == "motorcycle":
+        _box("MotorcycleFrame", Vector3(0, 0.72, 0), Vector3(0.42, 0.42, 1.55), body_mat)
+        _box("FuelTank", Vector3(0, 1.02, -0.25), Vector3(0.58, 0.42, 0.72), body_mat)
+        _box("Seat", Vector3(0, 1.08, 0.48), Vector3(0.48, 0.18, 0.72), dark_mat)
+        _box("Handlebar", Vector3(0, 1.28, -0.78), Vector3(0.95, 0.10, 0.12), trim_mat)
+        _box("HeadLamp", Vector3(0, 1.12, -0.88), Vector3(0.34, 0.28, 0.16), trim_mat)
+        _add_wheel(0, wheel_radius, front_z, dark_mat)
+        _add_wheel(0, wheel_radius, rear_z, dark_mat)
+    else:
+        var lower_height := 0.72 if vehicle_kind != "bus" else 1.0
+        _box("LowerBody", Vector3(0, lower_height, 0), Vector3(dims.x, lower_height * 1.1, dims.z), body_mat)
+        var cabin_z := 0.10
+        var cabin_height := dims.y * 0.53
+        var cabin_length := dims.z * (0.62 if vehicle_kind in ["sedan", "pickup"] else 0.72)
+        _box("Cabin", Vector3(0, lower_height + cabin_height * 0.55, cabin_z), Vector3(dims.x * 0.88, cabin_height, cabin_length), body_mat)
+        _box("FrontWindshield", Vector3(0, lower_height + cabin_height * 0.56, -dims.z * 0.27), Vector3(dims.x * 0.78, cabin_height * 0.66, 0.05), glass_mat)
+        for side in [-1.0, 1.0]:
+            _box("SideGlass", Vector3(side * dims.x * 0.445, lower_height + cabin_height * 0.56, cabin_z), Vector3(0.045, cabin_height * 0.58, cabin_length * 0.78), glass_mat)
+        _box("FrontBumper", Vector3(0, 0.38, -dims.z * 0.51), Vector3(dims.x * 1.04, 0.20, 0.14), trim_mat)
+        _box("RearBumper", Vector3(0, 0.38, dims.z * 0.51), Vector3(dims.x * 1.04, 0.20, 0.14), trim_mat)
+        if vehicle_kind == "pickup":
+            _box("OpenCargoBed", Vector3(0, 0.92, dims.z * 0.31), Vector3(dims.x * 0.86, 0.20, dims.z * 0.30), dark_mat)
+            for side in [-1.0, 1.0]:
+                _box("CargoSide", Vector3(side * dims.x * 0.43, 1.20, dims.z * 0.31), Vector3(0.12, 0.55, dims.z * 0.32), body_mat)
+        elif vehicle_kind == "tricycle":
+            _box("Sidecar", Vector3(dims.x * 0.68, 0.75, 0.22), Vector3(0.95, 0.95, 1.55), trim_mat)
+            _box("SidecarRoof", Vector3(dims.x * 0.68, 1.32, 0.22), Vector3(1.02, 0.12, 1.62), body_mat)
+        elif vehicle_kind == "jeepney":
+            _box("RoofRack", Vector3(0, dims.y * 0.92, 0.18), Vector3(dims.x * 0.96, 0.12, dims.z * 0.64), dark_mat)
+            _box("FrontGrille", Vector3(0, 0.92, -dims.z * 0.51), Vector3(0.72, 0.24, 0.04), dark_mat)
+        elif vehicle_kind == "bus":
+            _box("DestinationBoard", Vector3(0, dims.y * 0.87, -dims.z * 0.50), Vector3(dims.x * 0.72, 0.32, 0.08), dark_mat)
+        elif vehicle_kind == "multicab":
+            _box("RearCargo", Vector3(0, 0.90, dims.z * 0.32), Vector3(dims.x * 0.82, 0.42, dims.z * 0.28), body_mat)
+
+        var wheel_z_positions: Array[float] = [front_z, rear_z]
+        for side in [-1.0, 1.0]:
+            for z in wheel_z_positions:
+                _add_wheel(side * wheel_x, wheel_radius, z, dark_mat)
+        for side in [-1.0, 1.0]:
+            _box("Headlight", Vector3(side * dims.x * 0.34, 0.88, -dims.z * 0.51), Vector3(0.30, 0.22, 0.06), trim_mat)
+
+func _add_wheel(x: float, radius: float, z: float, material: Material) -> void:
+    var wheel := MeshInstance3D.new()
+    var cylinder := CylinderMesh.new()
+    cylinder.top_radius = radius
+    cylinder.bottom_radius = radius
+    cylinder.height = 0.22
+    wheel.mesh = cylinder
+    wheel.position = Vector3(x, radius, z)
+    wheel.rotation.z = PI / 2.0
+    wheel.material_override = material
+    add_child(wheel)
+    _wheel_nodes.append(wheel)
 
 func _box(node_name: String, pos: Vector3, size: Vector3, material: Material) -> void:
     var mesh_instance := MeshInstance3D.new()
