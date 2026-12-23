@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-@export_enum("jeepney", "tricycle", "motorcycle", "sedan", "pickup", "bus", "multicab", "uv_express") var vehicle_kind: String = "jeepney"
+@export_enum("jeepney", "tricycle", "motorcycle", "sedan", "pickup", "bus", "multicab", "uv_express", "taxi", "police_car", "ambulance", "fire_truck", "delivery_truck") var vehicle_kind: String = "jeepney"
 @export var acceleration_rate: float = 9.0
 @export var brake_rate: float = 16.0
 @export var max_forward_speed: float = 15.0
@@ -21,7 +21,12 @@ const VEHICLE_DATA := {
     "pickup": {"size": Vector3(2.0, 1.65, 4.8), "color": Color(0.18, 0.42, 0.27), "speed": 17.0},
     "bus": {"size": Vector3(2.45, 2.8, 8.0), "color": Color(0.82, 0.76, 0.57), "speed": 13.0},
     "multicab": {"size": Vector3(1.75, 1.8, 3.5), "color": Color(0.78, 0.72, 0.54), "speed": 14.0},
-    "uv_express": {"size": Vector3(2.0, 2.15, 5.0), "color": Color(0.88, 0.88, 0.82), "speed": 16.0}
+    "uv_express": {"size": Vector3(2.0, 2.15, 5.0), "color": Color(0.88, 0.88, 0.82), "speed": 16.0},
+    "taxi": {"size": Vector3(1.9, 1.35, 4.2), "color": Color(0.94, 0.72, 0.10), "speed": 18.0},
+    "police_car": {"size": Vector3(1.95, 1.45, 4.5), "color": Color(0.12, 0.22, 0.48), "speed": 20.0},
+    "ambulance": {"size": Vector3(2.0, 2.25, 5.2), "color": Color(0.90, 0.90, 0.86), "speed": 18.0},
+    "fire_truck": {"size": Vector3(2.35, 2.55, 6.8), "color": Color(0.72, 0.08, 0.06), "speed": 14.0},
+    "delivery_truck": {"size": Vector3(2.25, 2.5, 6.2), "color": Color(0.82, 0.80, 0.72), "speed": 13.0}
 }
 
 func _ready() -> void:
@@ -141,6 +146,16 @@ func _build_vehicle_model() -> void:
             _box("DestinationBoard", Vector3(0, dims.y * 0.87, -dims.z * 0.50), Vector3(dims.x * 0.72, 0.32, 0.08), dark_mat)
         elif vehicle_kind == "multicab":
             _box("RearCargo", Vector3(0, 0.90, dims.z * 0.32), Vector3(dims.x * 0.82, 0.42, dims.z * 0.28), body_mat)
+        elif vehicle_kind == "delivery_truck":
+            _box("CargoBox", Vector3(0, lower_height + dims.y * 0.56, dims.z * 0.24), Vector3(dims.x * 0.90, dims.y * 0.82, dims.z * 0.48), trim_mat)
+        elif vehicle_kind == "taxi":
+            _box("TaxiRoofSign", Vector3(0, dims.y * 1.10, -0.05), Vector3(0.62, 0.18, 0.34), trim_mat)
+        elif vehicle_kind in ["police_car", "ambulance", "fire_truck"]:
+            var siren := _material(Color(0.88, 0.06, 0.04), 0.25)
+            var blue_siren := _material(Color(0.04, 0.18, 0.92), 0.25)
+            _box("EmergencyLightBar", Vector3(0, dims.y * 1.02, -0.05), Vector3(dims.x * 0.62, 0.18, 0.32), dark_mat)
+            _box("RedBeacon", Vector3(-dims.x * 0.20, dims.y * 1.12, -0.05), Vector3(0.22, 0.16, 0.22), siren)
+            _box("BlueBeacon", Vector3(dims.x * 0.20, dims.y * 1.12, -0.05), Vector3(0.22, 0.16, 0.22), blue_siren)
 
         var wheel_z_positions: Array[float] = [front_z, rear_z]
         for side in [-1.0, 1.0]:
