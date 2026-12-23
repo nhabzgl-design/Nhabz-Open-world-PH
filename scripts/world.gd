@@ -287,14 +287,15 @@ func _build_signage() -> void:
 
 func _build_drivable_vehicle() -> void:
     # First road-vehicle collection: all can be entered and driven.
-    _spawn_vehicle("PhilippineJeepney", "jeepney", Vector3(2.2, 0.0, 8.0))
-    _spawn_vehicle("PhilippineTricycle", "tricycle", Vector3(-2.3, 0.0, -12.0))
-    _spawn_vehicle("Motorcycle", "motorcycle", Vector3(2.3, 0.0, -34.0))
-    _spawn_vehicle("Sedan", "sedan", Vector3(-2.3, 0.0, -55.0))
-    _spawn_vehicle("Pickup", "pickup", Vector3(2.3, 0.0, 30.0))
-    _spawn_vehicle("ProvincialBus", "bus", Vector3(-2.3, 0.0, 52.0))
-    _spawn_vehicle("Multicab", "multicab", Vector3(2.3, 0.0, 65.0))
-    _spawn_vehicle("UVExpressVan", "uv_express", Vector3(-2.3, 0.0, -2.0))
+    _spawn_vehicle("PhilippineJeepney", "jeepney", Vector3(14.0, 0.0, 8.0))
+    _spawn_vehicle("PhilippineTricycle", "tricycle", Vector3(-14.0, 0.0, -12.0))
+    _spawn_vehicle("Motorcycle", "motorcycle", Vector3(14.0, 0.0, -34.0))
+    _spawn_vehicle("Sedan", "sedan", Vector3(-14.0, 0.0, -55.0))
+    _spawn_vehicle("Pickup", "pickup", Vector3(14.0, 0.0, 30.0))
+    _spawn_vehicle("ProvincialBus", "bus", Vector3(-14.0, 0.0, 52.0))
+    _spawn_vehicle("Multicab", "multicab", Vector3(14.0, 0.0, 65.0))
+    _spawn_vehicle("UVExpressVan", "uv_express", Vector3(-14.0, 0.0, -2.0))
+    _build_traffic_ai()
     # Service and emergency vehicles are parked along the crossroad.
     _spawn_vehicle("PhilippineTaxi", "taxi", Vector3(-48.0, 0.0, -24.0), PI / 2.0)
     _spawn_vehicle("PolicePatrolCar", "police_car", Vector3(-24.0, 0.0, -24.0), PI / 2.0)
@@ -310,4 +311,23 @@ func _spawn_vehicle(vehicle_name: String, kind: String, spawn_position: Vector3,
     vehicle.position = spawn_position
     vehicle.rotation.y = rotation_y
     vehicle.add_to_group("drivable_vehicle")
+    add_child(vehicle)
+
+func _build_traffic_ai() -> void:
+    # Traffic stays in two lanes on the long north-south road.
+    _spawn_traffic("TrafficJeepney", "jeepney", Vector3(3.2, 0.0, -48.0), -1, 8.5)
+    _spawn_traffic("TrafficSedan", "sedan", Vector3(-3.2, 0.0, 48.0), 1, 10.0)
+    _spawn_traffic("TrafficTricycle", "tricycle", Vector3(3.2, 0.0, 18.0), -1, 6.0)
+    _spawn_traffic("TrafficMulticab", "multicab", Vector3(-3.2, 0.0, -18.0), 1, 7.0)
+    _spawn_traffic("TrafficMotorcycle", "motorcycle", Vector3(3.2, 0.0, 62.0), -1, 9.0)
+
+func _spawn_traffic(vehicle_name: String, kind: String, spawn_position: Vector3, direction: int, speed: float) -> void:
+    var vehicle := CharacterBody3D.new()
+    vehicle.name = vehicle_name
+    vehicle.set_script(load("res://scripts/traffic_vehicle.gd"))
+    vehicle.set("vehicle_kind", kind)
+    vehicle.set("travel_direction", direction)
+    vehicle.set("cruise_speed", speed)
+    vehicle.position = spawn_position
+    vehicle.add_to_group("traffic_ai")
     add_child(vehicle)
