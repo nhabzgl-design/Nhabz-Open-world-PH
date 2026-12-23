@@ -8,6 +8,18 @@ extends CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _physics_process(delta: float) -> void:
+    if Input.is_action_just_pressed("interact"):
+        var nearest: Node3D = null
+        var nearest_distance := 4.5
+        for candidate in get_tree().get_nodes_in_group("drivable_vehicle"):
+            if candidate is Node3D:
+                var distance := global_position.distance_to(candidate.global_position)
+                if distance < nearest_distance:
+                    nearest_distance = distance
+                    nearest = candidate
+        if nearest != null and nearest.has_method("start_driving"):
+            nearest.start_driving(self)
+
     if not is_on_floor():
         velocity.y -= gravity * delta
     elif Input.is_action_just_pressed("jump"):
