@@ -26,7 +26,7 @@ func _add_status_panel() -> void:
     title.add_theme_color_override("font_color", Color(0.96, 0.91, 0.78))
     labels.add_child(title)
     var subtitle := Label.new()
-    subtitle.text = "BAYBAYIN DISTRICT  |  WALKING PROTOTYPE"
+    subtitle.text = "BAYBAYIN DISTRICT  |  DRIVEABLE VEHICLES"
     subtitle.add_theme_font_size_override("font_size", 11)
     subtitle.add_theme_color_override("font_color", Color(0.72, 0.82, 0.84))
     labels.add_child(subtitle)
