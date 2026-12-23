@@ -133,6 +133,7 @@ func _build_vehicle_model() -> void:
         elif vehicle_kind == "tricycle":
             _box("Sidecar", Vector3(dims.x * 0.68, 0.75, 0.22), Vector3(0.95, 0.95, 1.55), trim_mat)
             _box("SidecarRoof", Vector3(dims.x * 0.68, 1.32, 0.22), Vector3(1.02, 0.12, 1.62), body_mat)
+            _add_wheel(dims.x * 0.68, wheel_radius * 0.82, 0.22, dark_mat)
         elif vehicle_kind == "jeepney":
             _box("RoofRack", Vector3(0, dims.y * 0.92, 0.18), Vector3(dims.x * 0.96, 0.12, dims.z * 0.64), dark_mat)
             _box("FrontGrille", Vector3(0, 0.92, -dims.z * 0.51), Vector3(0.72, 0.24, 0.04), dark_mat)
