@@ -294,13 +294,20 @@ func _build_drivable_vehicle() -> void:
     _spawn_vehicle("Pickup", "pickup", Vector3(2.3, 0.0, 30.0))
     _spawn_vehicle("ProvincialBus", "bus", Vector3(-2.3, 0.0, 52.0))
     _spawn_vehicle("Multicab", "multicab", Vector3(2.3, 0.0, 65.0))
-    _spawn_vehicle("UVExpressVan", "uv_express", Vector3(-2.3, 0.0,  -2.0))
+    _spawn_vehicle("UVExpressVan", "uv_express", Vector3(-2.3, 0.0, -2.0))
+    # Service and emergency vehicles are parked along the crossroad.
+    _spawn_vehicle("PhilippineTaxi", "taxi", Vector3(-48.0, 0.0, -24.0), PI / 2.0)
+    _spawn_vehicle("PolicePatrolCar", "police_car", Vector3(-24.0, 0.0, -24.0), PI / 2.0)
+    _spawn_vehicle("Ambulance", "ambulance", Vector3(8.0, 0.0, -24.0), PI / 2.0)
+    _spawn_vehicle("FireTruck", "fire_truck", Vector3(34.0, 0.0, -24.0), PI / 2.0)
+    _spawn_vehicle("DeliveryTruck", "delivery_truck", Vector3(56.0, 0.0, -24.0), PI / 2.0)
 
-func _spawn_vehicle(vehicle_name: String, kind: String, spawn_position: Vector3) -> void:
+func _spawn_vehicle(vehicle_name: String, kind: String, spawn_position: Vector3, rotation_y: float = 0.0) -> void:
     var vehicle := CharacterBody3D.new()
     vehicle.name = vehicle_name
     vehicle.set_script(load("res://scripts/drivable_vehicle.gd"))
     vehicle.set("vehicle_kind", kind)
     vehicle.position = spawn_position
+    vehicle.rotation.y = rotation_y
     vehicle.add_to_group("drivable_vehicle")
     add_child(vehicle)
