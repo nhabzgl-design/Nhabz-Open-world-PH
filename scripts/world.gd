@@ -15,6 +15,7 @@ func _ready() -> void:
     _build_street_furniture()
     _build_npcs()
     _build_signage()
+    _build_drivable_vehicle()
 
 func _mat(key: String, color: Color, roughness: float = 0.88) -> StandardMaterial3D:
     if _materials.has(key):
@@ -282,3 +283,12 @@ func _build_signage() -> void:
     store_sign.font_size = 28
     store_sign.modulate = Color(1.0, 0.92, 0.72)
     add_child(store_sign)
+
+
+func _build_drivable_vehicle() -> void:
+    var vehicle := CharacterBody3D.new()
+    vehicle.name = "PhilippineJeepney"
+    vehicle.set_script(load("res://scripts/drivable_vehicle.gd"))
+    vehicle.position = Vector3(2.2, 0.0, 12.0)
+    vehicle.add_to_group("drivable_vehicle")
+    add_child(vehicle)
