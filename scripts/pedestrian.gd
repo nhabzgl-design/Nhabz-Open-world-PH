@@ -43,7 +43,10 @@ func _process(delta: float) -> void:
         _limbs[index].rotation.x = sin(_phase + (0.0 if sign > 0.0 else PI)) * 0.42
 
 func is_crossing() -> bool:
-    return uses_crosswalk and _crossing
+    # Traffic yields only while a crossing pedestrian is actually on the road,
+    # not while the person is walking along the sidewalk or waiting at the curb.
+    var on_carriageway := absf(global_position.x) <= 6.8 and absf(global_position.z + 24.0) <= 2.0
+    return uses_crosswalk and _crossing and on_carriageway
 
 func _build_human() -> void:
     var skin := _material(Color(0.66, 0.43, 0.30), 0.92)
