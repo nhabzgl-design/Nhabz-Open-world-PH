@@ -7,7 +7,8 @@ Android-first Godot 4.x 3D open-world prototype. The current milestone is a smal
 - Third-person character movement and jump
 - Enter/exit and drive thirteen procedural Philippine road vehicles: jeepney, tricycle, motorcycle, sedan, pickup, provincial bus, multicab, UV Express van, taxi, police patrol car, ambulance, fire truck and delivery truck
 - Vehicle-specific body shapes, colors, proportions and wheel layouts, including emergency light bars and cargo bodywork
-- Five autonomous traffic vehicles moving in opposite directions on the main road, with lane placement, looping route endpoints and forward obstacle braking
+- Five autonomous traffic vehicles moving in opposite directions on the main road, with lane placement, looping route endpoints, forward obstacle braking and red-light stopping at the main crossroad
+- A timed red/green traffic signal with matching roadside signal heads
 - Shared keyboard and Android touch driving controls for every vehicle
 - Android touchscreen movement controls
 - Procedurally built Philippine-inspired coastal barangay
@@ -26,7 +27,7 @@ Android-first Godot 4.x 3D open-world prototype. The current milestone is a smal
 
 ## Honest development status
 
-This is a **playable walking prototype**, not a finished GTA-scale game and not yet an APK. The current environment uses procedural placeholder geometry and materials; the jeepney is a basic prototype vehicle, not a realistic final vehicle asset. It does not yet contain photogrammetry, licensed real-world assets, a verified Philippine GIS road/building dataset, missions, interiors, traffic lights, intersection turning, pedestrians, multiplayer, or a complete national map. The visual pass improves the scene's composition and detail, but should not be described as photorealistic.
+This is a **playable walking prototype**, not a finished GTA-scale game and not yet an APK. The current environment uses procedural placeholder geometry and materials; the jeepney is a basic prototype vehicle, not a realistic final vehicle asset. It does not yet contain photogrammetry, licensed real-world assets, a verified Philippine GIS road/building dataset, missions, interiors, intersection turning, cross-traffic, pedestrians, multiplayer, or a complete national map. The visual pass improves the scene's composition and detail, but should not be described as photorealistic.
 
 ## Performance direction
 
