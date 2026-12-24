@@ -31,7 +31,8 @@ func _physics_process(delta: float) -> void:
         return
 
     var blocked := _is_path_blocked()
-    var target_speed := 0.0 if blocked or _traffic_wait > 0.0 else cruise_speed
+    var red_signal := _must_stop_for_signal()
+    var target_speed := 0.0 if blocked or red_signal or _traffic_wait > 0.0 else cruise_speed
     current_speed = move_toward(current_speed, target_speed, (obstacle_brake_rate if blocked else acceleration_rate) * delta)
     velocity = -global_basis.z * current_speed
     move_and_slide()
@@ -47,3 +48,14 @@ func _is_path_blocked() -> bool:
     query.collision_mask = 1
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     return not hit.is_empty()
+
+
+func _must_stop_for_signal() -> bool:
+    var signal_node := get_tree().get_first_node_in_group("traffic_signal")
+    if signal_node == null or not signal_node.has_method("is_red") or not signal_node.is_red():
+        return false
+
+    # Stop before the crossroad in the vehicle's own lane.
+    if travel_direction < 0:
+        return global_position.z <= -30.5 and global_position.z > -39.0
+    return global_position.z >= -17.5 and global_position.z < -9.0
