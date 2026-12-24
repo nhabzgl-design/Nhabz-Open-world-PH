@@ -246,28 +246,26 @@ func _build_street_furniture() -> void:
         _make_box(self, "RoadsideFence", Vector3(-27, 0.7, float(z)), Vector3(0.16, 1.4, 10), _mat("fence", Color(0.42, 0.36, 0.26)))
 
 func _build_npcs() -> void:
-    var colors := [Color(0.72, 0.25, 0.16), Color(0.18, 0.32, 0.62), Color(0.78, 0.64, 0.24), Color(0.22, 0.43, 0.29)]
-    for i in range(6):
-        var npc := Node3D.new()
-        npc.name = "TownResident" + str(i + 1)
-        npc.position = Vector3(-8.0 + float(i) * 3.2, 0, -8.0 - float(i % 2) * 3.0)
-        add_child(npc)
-        var body := MeshInstance3D.new()
-        var capsule := CapsuleMesh.new()
-        capsule.radius = 0.28
-        capsule.height = 1.45
-        body.mesh = capsule
-        body.position.y = 0.78
-        body.material_override = _mat("npc_" + str(i), colors[i % colors.size()])
-        npc.add_child(body)
-        var head := MeshInstance3D.new()
-        var sphere := SphereMesh.new()
-        sphere.radius = 0.25
-        sphere.height = 0.5
-        head.mesh = sphere
-        head.position.y = 1.62
-        head.material_override = _mat("npc_skin", Color(0.68, 0.46, 0.32))
-        npc.add_child(head)
+    # Sidewalk residents follow short walking routes.
+    _spawn_pedestrian("ResidentMarket", Vector3(-10.2, 0, -12), Vector3(-10.2, 0, 8), Color(0.68, 0.22, 0.15), false, 1.15)
+    _spawn_pedestrian("ResidentHall", Vector3(10.2, 0, 12), Vector3(10.2, 0, -8), Color(0.16, 0.30, 0.58), false, 1.05)
+    _spawn_pedestrian("ResidentCoast", Vector3(-10.2, 0, -48), Vector3(-10.2, 0, -34), Color(0.75, 0.58, 0.18), false, 0.95)
+    _spawn_pedestrian("ResidentHome", Vector3(10.2, 0, 38), Vector3(10.2, 0, 52), Color(0.20, 0.42, 0.28), false, 1.0)
+    # Pedestrians use the marked crossing, alternating direction.
+    _spawn_pedestrian("CrossingPedestrianA", Vector3(-8.4, 0, -24.2), Vector3(8.4, 0, -24.2), Color(0.66, 0.24, 0.17), true, 0.82)
+    _spawn_pedestrian("CrossingPedestrianB", Vector3(8.4, 0, -25.0), Vector3(-8.4, 0, -25.0), Color(0.17, 0.34, 0.62), true, 0.76)
+
+func _spawn_pedestrian(npc_name: String, start: Vector3, finish: Vector3, shirt_color: Color, crossing: bool, speed: float) -> void:
+    var npc := Node3D.new()
+    npc.name = npc_name
+    npc.set_script(load("res://scripts/pedestrian.gd"))
+    npc.set("route_start", start)
+    npc.set("route_end", finish)
+    npc.set("shirt_color", shirt_color)
+    npc.set("uses_crosswalk", crossing)
+    npc.set("walk_speed", speed)
+    npc.position = start
+    add_child(npc)
 
 func _build_signage() -> void:
     var sign := Label3D.new()
