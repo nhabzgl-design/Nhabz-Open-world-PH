@@ -32,7 +32,8 @@ func _physics_process(delta: float) -> void:
 
     var blocked := _is_path_blocked()
     var red_signal := _must_stop_for_signal()
-    var target_speed := 0.0 if blocked or red_signal or _traffic_wait > 0.0 else cruise_speed
+    var pedestrian_crossing := _must_yield_to_pedestrian()
+    var target_speed := 0.0 if blocked or red_signal or pedestrian_crossing or _traffic_wait > 0.0 else cruise_speed
     current_speed = move_toward(current_speed, target_speed, (obstacle_brake_rate if blocked else acceleration_rate) * delta)
     velocity = -global_basis.z * current_speed
     move_and_slide()
@@ -59,3 +60,13 @@ func _must_stop_for_signal() -> bool:
     if travel_direction < 0:
         return global_position.z <= -30.5 and global_position.z > -39.0
     return global_position.z >= -17.5 and global_position.z < -9.0
+
+
+func _must_yield_to_pedestrian() -> bool:
+    var in_approach_zone := global_position.z > -18.5 and global_position.z < -9.0 if travel_direction < 0 else global_position.z < -29.5 and global_position.z > -39.0
+    if not in_approach_zone:
+        return false
+    for pedestrian in get_tree().get_nodes_in_group("pedestrian_crossing"):
+        if pedestrian.has_method("is_crossing") and pedestrian.is_crossing():
+            return true
+    return false
