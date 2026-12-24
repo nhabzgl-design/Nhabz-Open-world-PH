@@ -125,6 +125,13 @@ func _build_roads() -> void:
     _make_box(self, "CrossWalkWest", Vector3(-7.3, 0.16, -24), Vector3(2.0, 0.08, 9), concrete)
     _make_box(self, "CrossWalkEast", Vector3(7.3, 0.16, -24), Vector3(2.0, 0.08, 9), concrete)
 
+    # Zebra crossing and stop bars make the pedestrian route legible from the road.
+    var road_white := _mat("road_white", Color(0.92, 0.93, 0.86), 0.62)
+    for z in range(-28, -19, 1):
+        _make_box(self, "ZebraCrossingStripe", Vector3(0, 0.13, float(z)), Vector3(10.8, 0.025, 0.42), road_white)
+    _make_box(self, "StopLineNorth", Vector3(0, 0.135, -18.7), Vector3(11.2, 0.03, 0.22), road_white)
+    _make_box(self, "StopLineSouth", Vector3(0, 0.135, -29.3), Vector3(11.2, 0.03, 0.22), road_white)
+
     for z in range(-68, 69, 8):
         _make_box(self, "CenterLine", Vector3(0, 0.105, float(z)), Vector3(0.16, 0.025, 3.2), paint)
     for x in range(-50, 51, 8):
