@@ -9,6 +9,7 @@ extends Node3D
 var _target: Vector3
 var _phase: float = 0.0
 var _crossing: bool = false
+var _pause_time: float = 0.0
 var _limbs: Array[MeshInstance3D] = []
 var _shirt_material: StandardMaterial3D
 
@@ -16,15 +17,22 @@ func _ready() -> void:
     _target = route_end
     if uses_crosswalk:
         add_to_group("pedestrian_crossing")
+        _crossing = true
     _build_human()
 
 func _process(delta: float) -> void:
     _phase += delta * walk_speed * 5.0
+    if _pause_time > 0.0:
+        _pause_time = maxf(0.0, _pause_time - delta)
+        if _pause_time == 0.0 and uses_crosswalk:
+            _crossing = true
+        return
     var offset := _target - global_position
     if offset.length() < 0.28:
         _target = route_start if _target == route_end else route_end
         if uses_crosswalk:
-            _crossing = not _crossing
+            _crossing = false
+            _pause_time = 2.2
         offset = _target - global_position
     var direction := offset.normalized()
     global_position += direction * walk_speed * delta
