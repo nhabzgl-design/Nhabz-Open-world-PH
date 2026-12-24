@@ -296,6 +296,7 @@ func _build_drivable_vehicle() -> void:
     _spawn_vehicle("Multicab", "multicab", Vector3(14.0, 0.0, 65.0))
     _spawn_vehicle("UVExpressVan", "uv_express", Vector3(-14.0, 0.0, -2.0))
     _build_traffic_ai()
+    _build_traffic_signal()
     # Service and emergency vehicles are parked along the crossroad.
     _spawn_vehicle("PhilippineTaxi", "taxi", Vector3(-48.0, 0.0, -24.0), PI / 2.0)
     _spawn_vehicle("PolicePatrolCar", "police_car", Vector3(-24.0, 0.0, -24.0), PI / 2.0)
@@ -331,3 +332,11 @@ func _spawn_traffic(vehicle_name: String, kind: String, spawn_position: Vector3,
     vehicle.position = spawn_position
     vehicle.add_to_group("traffic_ai")
     add_child(vehicle)
+
+
+func _build_traffic_signal() -> void:
+    var signal_node := Node3D.new()
+    signal_node.name = "MainRoadTrafficSignal"
+    signal_node.set_script(load("res://scripts/traffic_signal.gd"))
+    signal_node.position = Vector3(0, 0, -24)
+    add_child(signal_node)
